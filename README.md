@@ -251,29 +251,7 @@ The current practical exercises primarily focus on RISC-V software tools, archit
 
 ---
 
-## Repository Structure
 
-```text
-VLSI-Analog-and-Mixed-Signal-IP-Design/
-|
-|-- README.md
-|
-|-- RV_day1/
-|   |-- README.md
-|   |-- RV-D1SK2_L1_C_Program_To_Compute_Sum_From_1_to_N
-|   |-- RV-D1SK2_L2_RISCV_GCC_Compile_And_Disassemble
-|   |-- RV_D1SK2_L3_Spike_Simulation_And_Debug
-|
-|-- RV_day2/
-    |-- README.md
-    |-- ABI_Concepts
-    |-- Function_Calling
-    |-- Practical_Exercises
-```
-
-*Note: The listed Day 1 lab titles reflect the training exercises. Day 2 subfolder names are illustrative; retain your actual folder and file names.*
-
----
 
 ## Training Status
 
