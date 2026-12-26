@@ -1,14 +1,18 @@
 # Assignment 2: Student-ID-Based Pipelined Arithmetic Using TL-Verilog
 
-## 1. Objective
+## 1. Aim
 
 To design and simulate a student-ID-based pipelined arithmetic circuit using TL-Verilog in Makerchip. The arithmetic operation, pipeline depth, and valid-control condition are determined using the assigned Student ID.
 
-## 2. Student ID and Operand Derivation
+## 2. Student ID
 
-Original Student ID: `2410449`
+Original Student ID: **2410449**
 
-Five-digit Student ID used: `10449` (last five digits).
+Five-digit Student ID used: **10449** (last five digits).
+
+## 3. Operand Calculation
+
+For the selected five-digit ID, 10449:
 
 | Parameter | Calculation | Value |
 |---|---|---:|
@@ -17,67 +21,74 @@ Five-digit Student ID used: `10449` (last five digits).
 | C | 10 × 4 + 9 | 49 |
 | D | 1 + 0 + 4 + 4 + 9 | 18 |
 
-## 3. Assigned Arithmetic Operation
+Therefore:
 
-The last digit of the selected five-digit ID is 9.
+- A = 10
+- B = 4
+- C = 49
+- D = 18
 
-According to the assignment rules, the assigned arithmetic operation is:
+## 4. Assigned Arithmetic Operation
+
+The last digit of the selected ID is 9.
+
+According to the assignment rules, the assigned operation is:
 
 **Y = (A + B + C) × D**
 
-Substituting the operand values:
+Substituting the operands:
 
 Y = (10 + 4 + 49) × 18
 
 Y = 63 × 18
 
-**Expected Output: Y = 1134**
+**Expected output = 1134**
 
-## 4. Pipeline Depth
+## 5. Pipeline Depth
 
 The second-last digit is 4.
 
 According to the assignment rules, digits 3, 4, and 5 require three pipeline stages.
 
-**Required Pipeline Depth: 3 Stages**
+**Required pipeline depth: Three stages.**
 
-## 5. Valid-Control Condition
+## 6. Valid-Control Condition
 
-The first digit of the selected five-digit ID is 1.
+The first digit of the selected ID is 1.
 
 According to the assignment rules, digits 0, 1, and 2 require accepting input data every cycle.
 
-**Valid-Control Condition: Accept input data every cycle.**
+**Valid-control condition: Accept input data every cycle.**
 
-The valid signal propagates through all pipeline stages and indicates when the output is meaningful.
+The valid signal propagates through the pipeline stages and indicates when the output is meaningful.
 
-## 6. Pipeline Architecture
+## 7. Pipeline Architecture
 
-The arithmetic operation is divided into three pipeline stages.
+The arithmetic operation is divided into three stages.
 
 ### Stage 1: Addition
 
-Calculate the sum of A, B, and C.
-
 Sum = A + B + C
 
-Sum = 10 + 4 + 49 = 63
+Sum = 10 + 4 + 49
+
+Sum = 63
 
 ### Stage 2: Multiplication
 
-Multiply the intermediate sum by D.
-
 Product = Sum × D
 
-Product = 63 × 18 = 1134
+Product = 63 × 18
+
+Product = 1134
 
 ### Stage 3: Output
 
-Transfer the final product to the output.
+Y = Product
 
-Y = Product = 1134
+Y = 1134
 
-## 7. Signal Widths
+## 8. Signal Width Selection
 
 | Signal | Width |
 |---|---:|
@@ -89,29 +100,27 @@ Y = Product = 1134
 | Product | 16 bits |
 | Y | 16 bits |
 
-The selected widths are sufficient to represent the assigned operands and final arithmetic result.
+These widths are sufficient to represent all assigned operand values and the final result without overflow.
 
-## 8. TL-Verilog Implementation
+## 9. TL-Verilog Implementation
 
-The design is implemented using TL-Verilog in the Makerchip online platform.
+The circuit is implemented using TL-Verilog in Makerchip.
 
-The implementation includes:
+The implementation contains:
 - Input operand assignment.
-- Three-stage pipeline architecture.
+- Three-stage pipeline.
 - Addition operation.
 - Multiplication operation.
 - Output generation.
 - Valid signal propagation.
 
-Source code: `student_id_10449.tlv`
+The source code is provided separately in `student_id_10449.tlv`.
 
-## 9. Simulation and Waveform Results
+## 10. Simulation Results
 
-The design was simulated using Makerchip.
+The design was simulated using the Makerchip platform.
 
-The observed arithmetic values are:
-
-| Signal | Expected Value |
+| Signal | Expected value |
 |---|---:|
 | A | 10 |
 | B | 4 |
@@ -121,47 +130,61 @@ The observed arithmetic values are:
 | Product | 1134 |
 | Y | 1134 |
 
+The hexadecimal representation of the final output is:
+
+Y = 0x046E
+
 The output is considered meaningful only when `valid_out = 1`.
 
-### Waveform Explanation
+## 11. Cycle-by-Cycle Propagation
 
-The waveform illustrates the propagation of arithmetic data and valid signals through the three pipeline stages.
+The input operands are accepted every cycle.
 
-- `valid_in` indicates input acceptance.
-- `valid_s1` indicates valid data in the first pipeline stage.
-- `valid_s2` indicates valid data in the second pipeline stage.
-- `valid_out` indicates that the final output is meaningful.
+The data passes through the three pipeline stages:
 
-After the pipeline fills, valid signals remain HIGH because input data is accepted every cycle.
-
-## 10. Cycle-by-Cycle Pipeline Propagation
-
-| Pipeline Stage | Operation | Result |
+| Stage | Operation | Result |
 |---|---|---:|
 | Input | Accept operands | 10, 4, 49, 18 |
 | Stage 1 | A + B + C | 63 |
 | Stage 2 | Sum × D | 1134 |
 | Stage 3 | Output generation | 1134 |
 
-The valid signal propagates along with the corresponding data to maintain correct data-valid alignment.
+The valid signal propagates alongside the corresponding data to maintain correct data-valid alignment.
 
-## 11. Pipeline Partitioning Justification
+## 12. Waveform Explanation
 
-The arithmetic operation is divided into three stages to organize the computation into sequential pipeline steps.
+The Makerchip waveform is used to observe the input operands, intermediate arithmetic results, final output, and valid signals.
 
-1. The first stage performs addition.
-2. The second stage performs multiplication.
-3. The third stage provides the final output.
+- `valid_in` indicates input acceptance.
+- `valid_s1` indicates valid data in the first pipeline stage.
+- `valid_s2` indicates valid data in the second pipeline stage.
+- `valid_out` indicates that the final output is meaningful.
 
-This partitioning separates the arithmetic operations and makes the data flow easier to understand and verify.
+After the pipeline fills, the valid signals remain HIGH because the input is accepted every cycle.
 
-## 12. Conclusion
+## 13. Pipeline Partitioning Justification
+
+The arithmetic expression is divided into three pipeline stages.
+
+1. Stage 1 performs the addition of A, B, and C.
+2. Stage 2 multiplies the intermediate sum by D.
+3. Stage 3 transfers the final result to the output.
+
+This partitioning separates the arithmetic operations into sequential stages and makes the data flow easier to understand and verify.
+
+## 14. Conclusion
 
 The student-ID-based pipelined arithmetic circuit was designed using TL-Verilog and simulated in Makerchip.
 
 The assigned operation was:
 
 **Y = (A + B + C) × D**
+
+The design uses three pipeline stages and accepts input data every cycle.
+
+The expected arithmetic result is 1134, which matches the observed simulation result.
+
+Thus, the assignment demonstrates student-ID-based arithmetic design, pipeline operation, and valid signal propagation using TL-Verilog.
 
 The design uses three pipeline stages and accepts input data every cycle.
 
