@@ -47,6 +47,48 @@ The exercises focus on understanding digital logic design, RTL concepts, signal 
 - Bitwise operators
 - Logical operators
 - Conditional expressions
+## 6. Pipelined Addition Using TL-Verilog
+
+### Objective
+To implement a simple pipelined adder using TL-Verilog and understand the use of pipeline stages and valid signals.
+
+### TL-Verilog Concepts
+- Pipeline declaration using `|stage1`
+- Stage-based execution using `@1` and `@2`
+- Input signal assignment
+- Valid signal declaration
+- Conditional execution using `?$valid`
+- Addition of two 8-bit inputs
+
+### Code
+
+```verilog
+$reset = *reset;
+
+|stage1
+    @1
+        $a[7:0] = 1;
+        $b[7:0] = 2;
+        $valid = 1;
+
+    ?$valid
+        @2
+            $sum[8:0] = $a + $b;
+```
+
+### Waveform Observation
+
+**Case 1: Valid = 0**
+- Inputs A = 1 and B = 2.
+- Valid signal is disabled.
+- Addition is not executed.
+
+**Case 2: Valid = 1**
+- Inputs A = 1 and B = 2.
+- Valid signal is enabled.
+- Addition is executed.
+- Output Sum = 3.
+
 
 ## Learning Outcomes
 
@@ -56,6 +98,7 @@ The exercises focus on understanding digital logic design, RTL concepts, signal 
 - Explored arithmetic circuits and multiplexers.
 - Observed signal behavior through waveforms.
 - Gained practical exposure to RTL design using Makerchip.
+- Understood how pipeline stages work in TL-Verilog and how valid signals control conditional execution of operations.
 
 ## Conclusion
 
