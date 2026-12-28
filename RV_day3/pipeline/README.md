@@ -496,7 +496,7 @@ After implementing the two-cycle calculator, verify the output using the Makerch
 
 ---
 
-## 18. Key Takeaways
+## 17. Key Takeaways
 
 - Pipelining divides large computations into smaller stages.
 - Pipelining can improve clock frequency and throughput.
@@ -512,7 +512,7 @@ After implementing the two-cycle calculator, verify the output using the Makerch
 
 ---
 
-## 19. Conclusion
+## 18. Conclusion
 
 The RISC-V workshop introduced pipelined digital logic using TL-Verilog and Makerchip.
 
