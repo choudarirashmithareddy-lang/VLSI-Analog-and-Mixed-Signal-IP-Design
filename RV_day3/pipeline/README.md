@@ -1,67 +1,53 @@
-# RISC-V Workshop – Day 3
-
-## Pipelined Logic, TL-Verilog and Iterative Calculator
-
-**Program:** Anurag Institute Chip Design Program – RISC-V
-**Workshop:** RV Day 3 – Digital Logic with TL-Verilog and Makerchip
-**Topic:** Pipelined Logic and Retiming
+## TL-Verilog, Pipelining and Iterative Calculator Design
 
 ---
 
 ## 1. Introduction
 
-This section covers pipelined logic using TL-Verilog and the Makerchip platform.
+The RISC-V workshop focuses on digital design using TL-Verilog and the Makerchip platform.
 
-Pipelining is a digital design technique in which a complex computation is divided into multiple stages. Each stage performs a portion of the overall operation, and flip-flops separate consecutive stages.
+The session introduces pipeline architecture, timing abstraction, retiming, pipeline feedback and iterative calculator design.
 
-The main objectives are:
+The main objective is to understand how complex digital operations can be divided into multiple pipeline stages to improve timing and circuit performance.
 
-- Understand pipeline architecture.
-- Improve circuit performance and throughput.
-- Understand timing abstraction in TL-Verilog.
-- Observe pipeline behaviour using Makerchip waveforms.
-- Implement feedback and retiming.
-- Design an iterative calculator using multiple pipeline stages.
+### Topics Covered
+- TL-Verilog naming conventions
+- Pipelining and pipeline stages
+- Pythagoras theorem implementation
+- Timing abstraction
+- Retiming
+- Fibonacci sequence in a pipeline
+- Pipeline error aggregation
+- Calculator and counter in a pipeline
+- Two-cycle iterative calculator
+- Valid signal generation
+- Waveform analysis using Makerchip
 
 ---
 
-## 2. What is Pipelining?
+## 2. Introduction to Pipelining
 
-Pipelining is a technique used to divide a large computation into smaller stages so that each stage can execute within a clock cycle.
+Pipelining is a digital design technique in which a complex computation is divided into smaller stages.
 
-### Why is pipelining required?
+Each stage performs a specific operation, and pipeline registers separate consecutive stages.
 
-- Complex combinational logic may take too much time to execute in one clock cycle.
-- Pipelining reduces the logic delay between consecutive flip-flops.
-- It allows the circuit to operate at a higher clock frequency.
-- It improves the throughput of the circuit.
+### Why is Pipelining Required?
 
-### Example
+- Reduces combinational logic delay per stage.
+- Supports higher clock frequencies.
+- Improves circuit throughput.
+- Organizes complex operations into manageable stages.
 
-Consider a computation requiring 30 ns.
+### Important Pipeline Terms
 
-Without pipelining:
-
-- Total computation delay = 30 ns.
-- Approximate maximum frequency = 33.33 MHz.
-
-With three balanced stages:
-
-- Each stage delay = 10 ns.
-- Approximate maximum frequency = 100 MHz.
-
-These are illustrative values that ignore register overhead and setup time.
-
-### Important Terms
-
-| Term            | Meaning                                        |
-| --------------- | ---------------------------------------------- |
-| Pipeline        | Dividing computation into stages               |
-| Pipeline stage  | Individual portion of computation              |
-| Flip-flop       | Stores intermediate data                       |
-| Latency         | Time taken for one transaction                 |
-| Throughput      | Number of transactions processed per unit time |
-| Clock frequency | Number of clock cycles per second              |
+| Term | Description |
+|---|---|
+| Pipeline | Dividing computation into multiple stages |
+| Pipeline Stage | Individual part of a computation |
+| Flip-Flop | Stores intermediate data |
+| Latency | Time taken for one transaction to complete |
+| Throughput | Number of transactions processed per unit time |
+| Clock Frequency | Number of clock cycles per second |
 
 **Important:** Pipelining improves throughput, but it does not necessarily reduce the latency of an individual transaction.
 
@@ -69,87 +55,79 @@ These are illustrative values that ignore register overhead and setup time.
 
 ## 3. Pythagoras Theorem – Pipeline Example
 
-The workshop introduces pipelining using Pythagoras' theorem.
+The workshop demonstrates pipelining using the Pythagoras theorem.
 
-Formula:
+### Formula
 
-`c = sqrt(a² + b²)`
+\[
+c = \sqrt{a^2+b^2}
+\]
 
-The hardware requires three operations:
+The computation requires three main operations:
 
-1. Square `a` and `b`.
+1. Calculate the squares of a and b.
 2. Add the squared values.
 3. Calculate the square root.
 
-### Without Pipelining
+### Pipeline Implementation
 
-All operations are performed in one combinational logic path.
-
-### With Pipelining
-
-The computation is distributed across three stages.
-
-| Stage   | Operation             |
-| ------- | --------------------- |
-| Stage 1 | Calculate a² and b²   |
-| Stage 2 | Calculate a² + b²     |
+| Pipeline Stage | Operation |
+|---|---|
+| Stage 1 | Calculate a² and b² |
+| Stage 2 | Add a² and b² |
 | Stage 3 | Calculate square root |
 
-Flip-flops are implied between consecutive pipeline stages.
-
----
-
-## 4. Timing Abstraction in TL-Verilog
-
-TL-Verilog provides timing abstraction, which separates the functionality of a circuit from the specific pipeline stage allocation.
-
-Instead of manually describing every flip-flop, we define pipeline stages.
-
-Example:
+### TL-Verilog Example
 
 ```verilog
 |calc
-  @1
-    $aa_sq = $aa * $aa;
-    $bb_sq = $bb * $bb;
+   @1
+      $aa_sq = $aa * $aa;
+      $bb_sq = $bb * $bb;
 
-  @2
-    $cc_sq = $aa_sq + $bb_sq;
+   @2
+      $cc_sq = $aa_sq + $bb_sq;
 
-  @3
-    $cc = sqrt($cc_sq);
+   @3
+      $cc = sqrt($cc_sq);
 ```
 
 ### Explanation
 
 - `|calc` – Defines a pipeline named calc.
-- `@1` – Pipeline Stage 1.
-- `@2` – Pipeline Stage 2.
-- `@3` – Pipeline Stage 3.
-- `$` – Indicates a TL-Verilog pipeline signal.
+- `@1` – Represents pipeline Stage 1.
+- `@2` – Represents pipeline Stage 2.
+- `@3` – Represents pipeline Stage 3.
+- `$` – Indicates a pipeline signal.
 
-When a signal passes from one stage to another, the required sequential storage is implied.
+TL-Verilog automatically handles the required sequential storage between pipeline stages.
+
+---
+
+## 4. Timing Abstraction in TL-Verilog
+
+Timing abstraction separates circuit functionality from the specific pipeline stage allocation.
+
+Instead of manually describing every flip-flop, the designer specifies the pipeline stages.
+
+### Advantages
+
+- Simplifies RTL coding.
+- Reduces code complexity.
+- Improves readability.
+- Makes pipeline modifications easier.
+- Supports easier retiming.
 
 ---
 
 ## 5. SystemVerilog vs TL-Verilog
 
-| SystemVerilog                                | TL-Verilog                             |
-| -------------------------------------------- | -------------------------------------- |
-| Explicit register descriptions               | Pipeline stages are directly described |
-| More manual pipeline management              | Simplified pipeline management         |
-| Retiming can require significant RTL changes | Retiming is easier                     |
-| More code in the illustrated implementation  | Reduced code complexity                |
-
-The workshop slide demonstrates approximately 3.5x code reduction in its comparison.
-
-### Advantages of TL-Verilog
-
-- Less code.
-- Easier readability.
-- Reduced opportunities for coding mistakes.
-- Simplified pipeline design.
-- Easier retiming.
+| SystemVerilog | TL-Verilog |
+|---|---|
+| Explicit register descriptions | Pipeline stages are directly described |
+| More manual pipeline management | Simplified pipeline management |
+| Retiming can require significant RTL changes | Retiming is easier |
+| More code in the illustrated implementation | Reduced code complexity |
 
 ---
 
@@ -157,45 +135,30 @@ The workshop slide demonstrates approximately 3.5x code reduction in its compari
 
 Retiming is the process of changing the distribution of logic across pipeline stages without changing the intended computation.
 
-For example:
+### Why is Retiming Useful?
 
-Original computation:
-
-`c = sqrt(a² + b²)`
-
-The logic can be distributed across three or more pipeline stages.
-
-The mathematical functionality remains the same.
-
-### Why is retiming useful?
-
-- Improves timing.
+- Improves timing performance.
 - Helps manage long signal paths.
-- Supports physically distributed circuits.
+- Supports higher clock frequencies.
 - Makes pipeline modifications easier.
-
-**Important:** Incorrect stage allocation can cause timing errors when a signal is consumed before it is available.
 
 ---
 
-## 7. Pipeline Performance and Throughput
+## 7. Pipeline Performance
 
-Pipelining also improves circuit performance.
+The maximum operating frequency depends on the minimum clock period.
 
-The time required for computation between flip-flops determines the minimum clock period.
-
-For a simplified design:
-
-`Maximum Frequency = 1 / Minimum Clock Period`
-
-A higher clock frequency allows more input transactions to be accepted per second.
+\[
+F_{\max}=\frac{1}{T_{\min}}
+\]
 
 ### Latency vs Throughput
 
-- Latency: Time required for one transaction to travel through the pipeline.
-- Throughput: Number of transactions processed per unit time.
+**Latency:** Time required for one transaction to travel through the pipeline.
 
-A pipeline can accept one new set of inputs at every rising clock edge, provided it is designed for one transaction per cycle.
+**Throughput:** Number of transactions processed per unit time.
+
+A properly designed pipeline can accept new input data every clock cycle.
 
 ---
 
@@ -203,116 +166,94 @@ A pipeline can accept one new set of inputs at every rising clock edge, provided
 
 Makerchip is used to write, simulate and visualize TL-Verilog designs.
 
-Three important features:
+### Important Features
 
-### 8.1 Code Editor
+**1. Code Editor**
+- Used to write TL-Verilog code.
+- Allows modification of pipeline stages.
 
-Used to write TL-Verilog code.
+**2. Waveform Viewer**
+- Displays input and output signals.
+- Shows signal values.
+- Helps observe clock-cycle behaviour.
+- Helps verify pipeline timing.
 
-### 8.2 Waveform Viewer
+**3. Diagram Viewer**
+- Displays logic connections.
+- Shows pipeline stages.
+- Helps understand implied flip-flops and feedback paths.
 
-Used to observe:
-
-- Input signals.
-- Output signals.
-- Signal values.
-- Clock-cycle behaviour.
-- Pipeline timing.
-
-### 8.3 Diagram Viewer
-
-Used to understand:
-
-- Logic connections.
-- Pipeline stages.
-- Implied flip-flops.
-- Feedback paths.
-
-### Hexadecimal Values in Waveforms
-
-The waveform viewer may display signal values in hexadecimal.
+### Hexadecimal Representation
 
 | Hexadecimal | Decimal |
-| ----------- | ------: |
-| A           |      10 |
-| B           |      11 |
-| C           |      12 |
-| D           |      13 |
-| E           |      14 |
-| F           |      15 |
+|---|---:|
+| A | 10 |
+| B | 11 |
+| C | 12 |
+| D | 13 |
+| E | 14 |
+| F | 15 |
 
 ### Pythagoras Example
 
 Given:
 
 - A = 9
-- B = C (hexadecimal 12)
+- B = 12
 
-Calculation:
+\[
+c=\sqrt{9^2+12^2}
+\]
 
-`C = sqrt(9² + 12²)`
+\[
+c=\sqrt{81+144}
+\]
 
-`C = sqrt(81 + 144)`
+\[
+c=\sqrt{225}=15
+\]
 
-`C = sqrt(225)`
-
-`C = 15 = F (hexadecimal)`
-
-The output appears two pipeline stages after the corresponding Stage 1 inputs in the three-stage implementation.
-
----
-
-## 9. Understanding Pipeline Signal Timing
-
-TL-Verilog represents pipeline signals with stage information.
-
-Examples:
-
-- `A @1` – Signal A in Stage 1.
-- `C @3` – Signal C in Stage 3.
-
-The two stage boundaries represent two clock-cycle delays.
-
-It is important to compare signals belonging to the same transaction.
-
-### SystemVerilog Relationship
-
-In generated RTL, signals at different stages may appear as separate registers or intermediate signals.
-
-For example:
-
-- A squared in Stage 1.
-- A squared in Stage 2.
-
-The Stage 2 value is obtained through a flip-flop from the preceding stage.
+The hexadecimal representation of 15 is F.
 
 ---
 
-## 10. Pipeline Feedback
+## 9. Pipeline Feedback
 
 Feedback is used when previous results are required for future computations.
 
-Example: Fibonacci sequence.
+### Fibonacci Sequence
 
-`F(n) = F(n-1) + F(n-2)`
+The Fibonacci sequence is:
 
-The circuit uses previously generated values to calculate the next value.
+\[
+0,1,1,2,3,5,8,13,21,\ldots
+\]
 
-Pipeline feedback must account for the number of stage boundaries and corresponding clock-cycle delays.
+Mathematical relationship:
 
-The workshop also demonstrates references to signals multiple pipeline transactions ahead, such as a 12-stage relationship.
+\[
+F(n)=F(n-1)+F(n-2)
+\]
+
+The circuit uses previous values to calculate the next value.
+
+Pipeline feedback must account for the number of pipeline stages and corresponding clock-cycle delays.
 
 ---
 
-## 11. TL-Verilog Naming Conventions
+## 10. TL-Verilog Naming Conventions
 
-TL-Verilog uses specific naming conventions for identifiers.
+TL-Verilog follows specific naming conventions for identifiers.
 
-### Pipeline Signals
+### Pipeline Signal Naming Rules
 
-Pipeline signals generally start with `$` and use lowercase letters with underscores.
+1. Pipeline signals start with `$`.
+2. Use lowercase letters.
+3. Use underscores to separate words.
+4. Numbers can appear at the end of a token.
+5. A number cannot be used as a standalone token or at the beginning of an identifier.
 
-Examples:
+### Examples
 
 ```verilog
 $aa
@@ -321,50 +262,35 @@ $cc
 $aa_sq
 $bb_sq
 $pipe_signal
+$base64
 ```
 
 ### Naming Styles
 
-| Style                      | Example        | Usage                  |
-| -------------------------- | -------------- | ---------------------- |
-| Lowercase with underscores | `$pipe_signal` | Pipeline signals       |
-| PascalCase                 | `PipeSignal`   | State signals          |
-| Uppercase with underscores | `PIPE_SIGNAL`  | Other identifier style |
-
-### Naming Rules
-
-1. Pipeline signals start with `$`.
-2. Use lowercase letters.
-3. Use underscores to separate tokens.
-4. Numbers can appear at the end of a token.
-5. A number cannot be used as a standalone token or at the beginning of an identifier.
-
-Example:
-
-`$base64` – Valid naming style.
+| Naming Style | Example | Usage |
+|---|---|---|
+| Lowercase with underscores | `$pipe_signal` | Pipeline signals |
+| PascalCase | `PipeSignal` | State signals |
+| Uppercase with underscores | `PIPE_SIGNAL` | Another identifier style |
 
 ---
 
-## 12. Fibonacci Sequence in a Pipeline
+## 11. Fibonacci Sequence in a Pipeline
 
-The Fibonacci circuit developed earlier is now placed inside a named pipeline.
+The Fibonacci circuit developed earlier is placed inside an explicitly declared pipeline.
 
-The logic is explicitly placed in Stage 1.
+### Main Concepts
 
-The important difference is:
-
-- Earlier, the pipeline was implicit.
-- Now, the pipeline is explicitly declared.
-- The logic is organized within a named pipeline stage.
-- Flip-flops and timing relationships are represented through pipeline abstraction.
+- Previously, the pipeline was implicit.
+- Now, a named pipeline is declared.
+- The logic is placed in Stage 1.
+- Pipeline timing relationships are represented through the TL-Verilog abstraction.
 
 ---
 
-## 13. Lab Submission Procedure
+## 12. Lab Submission Procedure
 
-The workshop provides instructions for submitting each Makerchip lab.
-
-Follow these steps for every assignment.
+The instructor explains the following procedure for every Makerchip lab.
 
 ### Step 1: Complete the Lab
 
@@ -372,47 +298,43 @@ Open the corresponding Makerchip sandbox and complete the assignment.
 
 ### Step 2: Copy the Sandbox URL
 
-Copy the URL of the completed sandbox.
+Copy the URL of your completed Makerchip sandbox.
 
 ### Step 3: Submit the URL
 
-Open the Google Form provided in the workshop repository and submit the URL for the corresponding lab.
+Open the Google Form provided in the workshop repository and submit the corresponding sandbox URL.
 
 ### Step 4: Clone the Sandbox
 
 After submitting the URL, clone the sandbox.
 
-This is important because Makerchip automatically saves changes to the existing sandbox.
+**Why is cloning important?**
 
-Continuing to edit an already submitted sandbox can modify the previous submission.
+Makerchip automatically saves changes to the existing sandbox. If you continue editing the same sandbox, your previous submission may also change.
 
 ### Step 5: Bookmark the Sandbox
 
-Bookmark every submitted sandbox in the browser.
-
-This helps access previous assignments and correct mistakes if necessary.
+Bookmark every submitted sandbox to access previous assignments easily.
 
 ### Step 6: Save Work Outside Makerchip
 
-Workshop servers are temporary and will eventually be taken offline.
-
-Save important code and completed assignments outside Makerchip.
+Workshop servers are temporary. Save important code and completed assignments outside Makerchip.
 
 ### Submission Workflow
 
 1. Complete Lab 1.
 2. Copy Lab 1 URL.
-3. Submit Lab 1 URL.
+3. Submit the URL.
 4. Clone the sandbox.
-5. Complete Lab 2.
-6. Submit Lab 2 URL.
-7. Repeat the process for subsequent labs.
+5. Complete Lab 2 in the new sandbox.
+6. Submit the new URL.
+7. Repeat for subsequent assignments.
 
-**Important:** Each lab submission should have a unique sandbox URL.
+**Important:** Every lab should have its own unique Makerchip sandbox URL.
 
 ---
 
-## 14. Lab – Pipeline Error Aggregation
+## 13. Lab – Pipeline Error Aggregation
 
 ### Objective
 
@@ -422,49 +344,49 @@ Combine multiple error conditions occurring at different pipeline stages into on
 
 Consider a six-stage computation pipeline.
 
-Different errors may occur during processing:
+Different errors can occur during processing.
 
-| Error             | Stage                             |
-| ----------------- | --------------------------------- |
-| Bad input         | Stage 1                           |
-| Illegal operation | Stage 3                           |
-| Overflow          | An intermediate computation stage |
-| Divide by zero    | Stage 6                           |
+| Error Condition | Pipeline Stage |
+|---|---|
+| Bad Input | Stage 1 |
+| Illegal Operation | Stage 3 |
+| Overflow | Intermediate computation stage |
+| Divide by Zero | Stage 6 |
 
-The circuit must aggregate these conditions and generate a single error output in Stage 6.
+The objective is to combine these error conditions and generate a single error output in Stage 6.
 
-### Boolean Logic
+### Boolean Expression
 
-The four error conditions are combined using OR gates.
-
-`Error = E1 OR E2 OR E3 OR E4`
+\[
+Error=E_1 \ OR \ E_2 \ OR \ E_3 \ OR \ E_4
+\]
 
 ### OR Gate Truth Table
 
 | E1 | E2 | E3 | E4 | Error |
-| -- | -- | -- | -- | ----- |
-| 0  | 0  | 0  | 0  | 0     |
-| 1  | 0  | 0  | 0  | 1     |
-| 0  | 1  | 0  | 0  | 1     |
-| 0  | 0  | 1  | 0  | 1     |
-| 0  | 0  | 0  | 1  | 1     |
-| 1  | 1  | 1  | 1  | 1     |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 1 |
+| 0 | 1 | 0 | 0 | 1 |
+| 0 | 0 | 1 | 0 | 1 |
+| 0 | 0 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 1 |
 
 ### Important Notes
 
-- Blue circles in the assignment diagram represent OR gates.
-- Red circles represent input signals.
-- Input signals are assumed to exist.
-- Makerchip may report warnings for unassigned consumer signals.
-- Verify the output using the waveform viewer.
+- Blue circles in the assignment diagram represent OR gates to implement.
+- Red circles represent input signals that are assumed to exist.
+- Input signals do not need to be implemented.
+- Makerchip may display warnings for unassigned consumer signals.
+- Verify the final error output using the waveform viewer.
 
 ### Expected Result
 
-If any error input becomes 1, the final error indication should become 1.
+If any one of the error inputs becomes 1, the final error indication should become 1.
 
 ---
 
-## 15. Lab – Calculator and Counter in a Pipeline
+## 14. Lab – Calculator and Counter in a Pipeline
 
 ### Objective
 
@@ -478,56 +400,54 @@ Place the existing calculator and incrementer/counter into a named pipeline call
 4. Simulate the design.
 5. Verify calculator and counter outputs.
 
-This exercise prepares the design for the two-cycle calculator implementation.
+This exercise prepares the calculator for a two-cycle pipeline implementation.
 
 ---
 
-## 16. Lab – Two-Cycle Iterative Calculator
+## 15. Lab – Two-Cycle Iterative Calculator
 
 ### Objective
 
 Modify the existing calculator to perform one computation every two clock cycles.
 
-### Original Calculator
+### Original Calculator Operations
 
-The original calculator performs:
+- Addition
+- Subtraction
+- Multiplication
+- Division
+- Multiplexer selection
 
-- Addition.
-- Subtraction.
-- Multiplication.
-- Division.
-- Multiplexer selection.
-
-Initially, arithmetic operations and multiplexer selection are in the same pipeline stage.
+Initially, arithmetic operations and multiplexer selection are performed in the same stage.
 
 ### Modified Calculator Architecture
 
-The computation is divided into two stages.
-
-| Stage   | Operation               |
-| ------- | ----------------------- |
+| Pipeline Stage | Operation |
+|---|---|
 | Stage 1 | Arithmetic calculations |
-| Stage 2 | Multiplexer selection   |
+| Stage 2 | Multiplexer selection |
 
 ### Step 1: Change Output Alignment
 
 Change the output feedback to have a two-cycle latency.
 
-The calculator is iterative, meaning the previous result is fed back to the next calculation.
+The calculator is iterative, meaning the previous result is fed back as the input for the next calculation.
 
 ### Step 2: Convert Counter into a One-Bit Counter
 
 Use a single-bit counter that toggles continuously.
 
-`0 → 1 → 0 → 1 → 0`
+```text
+0 → 1 → 0 → 1 → 0 → 1
+```
 
 This counter identifies alternating computation and invalid cycles.
 
 ### Step 3: Generate Valid Signal
 
-Use the counter to generate the valid signal.
+Use the counter to generate a valid signal.
 
-The valid signal indicates whether the current computation cycle contains meaningful data.
+The valid signal indicates whether the current cycle contains meaningful computation data.
 
 ### Step 4: Handle Reset and Invalid Cycles
 
@@ -535,100 +455,44 @@ When reset is active or the cycle is invalid, drive the output with zero.
 
 Conceptually:
 
-`Output = 0 when Reset OR NOT Valid`
-
+```text
+Output = 0 when Reset OR NOT Valid
 Otherwise, select the computed result.
+```
 
 ### Step 5: Move Multiplexer to Stage 2
 
 Move the multiplexer from Stage 1 to Stage 2.
 
-Final architecture:
+### Final Architecture
 
-- Stage 1: Arithmetic operations.
-- Stage 2: Multiplexer selection.
-- Output: Two-cycle feedback.
+**Stage 1**
+- Addition
+- Subtraction
+- Multiplication
+- Division
 
-### Expected Waveform
+**Stage 2**
+- Multiplexer selection
+- Output generation
 
-| Clock Cycle | Valid | Activity       |
-| ----------- | ----- | -------------- |
-| 1           | 1     | Compute        |
-| 2           | 0     | Invalid / idle |
-| 3           | 1     | Compute        |
-| 4           | 0     | Invalid / idle |
-| 5           | 1     | Compute        |
-| 6           | 0     | Invalid / idle |
-
-The expected behaviour is one computation every two clock cycles.
-
-### Verification Checklist
-
-- [ ] Calculator placed in `calc` pipeline.
-- [ ] Counter placed in the same pipeline.
-- [ ] Arithmetic operations in Stage 1.
-- [ ] Multiplexer in Stage 2.
-- [ ] Output feedback has two-cycle latency.
-- [ ] One-bit counter toggles between 0 and 1.
-- [ ] Valid signal generated correctly.
-- [ ] Reset and invalid conditions drive zero.
-- [ ] Waveform shows alternate-cycle computation.
+**Feedback**
+- Two-cycle latency
 
 ---
 
-## 17. Important Viva Questions
+## 16. Expected Waveform Behaviour
 
-**1. What is pipelining?**
+After implementing the two-cycle calculator, verify the output using the Makerchip waveform viewer.
 
-Pipelining divides a complex computation into smaller stages to improve timing and throughput.
-
-**2. What is timing abstraction?**
-
-It separates circuit functionality from the specific pipeline stage allocation.
-
-**3. What is retiming?**
-
-Retiming changes the distribution of logic across pipeline stages without changing the intended computation.
-
-**4. What is throughput?**
-
-The number of transactions processed per unit time.
-
-**5. What is latency?**
-
-The time taken for one transaction to travel through the pipeline.
-
-**6. What is the function of a flip-flop?**
-
-It stores intermediate data between pipeline stages.
-
-**7. What does `@1` indicate?**
-
-It indicates pipeline Stage 1.
-
-**8. What is pipeline feedback?**
-
-Using previously generated or delayed signal values in future computations.
-
-**9. Why do we use a one-bit counter?**
-
-To generate an alternating control signal for valid and invalid computation cycles.
-
-**10. What is the purpose of the valid signal?**
-
-It identifies whether the current pipeline transaction contains meaningful data.
-
-**11. Why is two-cycle feedback required in the iterative calculator?**
-
-Because the calculator takes two clock cycles to complete one computation.
-
-**12. What is error aggregation?**
-
-Combining multiple error conditions into a single error indication using OR logic.
-
-**13. What is the purpose of Makerchip's waveform viewer?**
-
-To observe signal values and verify circuit behaviour over clock cycles.
+| Clock Cycle | Valid | Activity |
+|---|---:|---|
+| 1 | 1 | Compute |
+| 2 | 0 | Invalid / Idle |
+| 3 | 1 | Compute |
+| 4 | 0 | Invalid / Idle |
+| 5 | 1 | Compute |
+| 6 | 0 | Invalid / Idle |
 
 ---
 
@@ -650,16 +514,23 @@ To observe signal values and verify circuit behaviour over clock cycles.
 
 ## 19. Conclusion
 
-This workshop introduced pipelined digital logic using TL-Verilog and Makerchip.
+The RISC-V workshop introduced pipelined digital logic using TL-Verilog and Makerchip.
 
-Starting with the Pythagoras theorem, the concepts were extended to pipeline performance, timing abstraction, retiming, waveform analysis, Fibonacci feedback, error aggregation and iterative calculator design.
+Starting with the Pythagoras theorem, the session covered pipeline performance, timing abstraction, retiming, Fibonacci feedback, error aggregation and iterative calculator design.
 
 The two-cycle calculator demonstrates how arithmetic operations can be distributed across pipeline stages while using feedback and a valid signal to control computation.
 
-These concepts form an important foundation for designing efficient digital systems and understanding processor datapaths.
+These concepts provide an important foundation for understanding digital design, sequential circuits and processor datapaths.
 
 ---
 
-**Workshop:** Anurag Institute Chip Design Program – RISC-V
-**Technology:** TL-Verilog, Makerchip, SystemVerilog
-**Focus:** Digital Logic, Pipelining, Timing Abstraction and Sequential Design
+## Tools and Technologies
+
+- TL-Verilog
+- Makerchip
+- SystemVerilog
+- Digital Logic Design
+- Pipeline Architecture
+- Waveform Simulation
+
+---
