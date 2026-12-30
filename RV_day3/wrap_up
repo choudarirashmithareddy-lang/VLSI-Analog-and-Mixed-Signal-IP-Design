@@ -1,0 +1,144 @@
+# RV Day 3 – Introduction to Hierarchy Concept
+
+## Overview
+
+This project explains the concept of **Hierarchy and Logic Replication using TL-Verilog in Makerchip**.
+
+Hierarchy allows us to organize digital logic into smaller blocks and replicate the same logic across multiple instances. This concept is demonstrated using Conway's Game of Life.
+
+## 1. What is Hierarchy?
+
+Hierarchy is a method of organizing and replicating logic in a digital design.
+
+- Divides complex logic into smaller blocks.
+- Allows logic replication in multiple dimensions.
+- Makes designs modular and reusable.
+- Provides access to signals across different hierarchy levels.
+
+## 2. Conway's Game of Life
+
+Conway's Game of Life is a cellular automaton simulation.
+
+Each cell has two states:
+- Alive (1)
+- Dead (0)
+
+The state of each cell depends on its neighboring cells.
+
+A 3 × 3 neighborhood consists of:
+- One center cell.
+- Eight neighboring cells.
+
+## 3. Logic Replication
+
+TL-Verilog supports replication using hierarchy.
+
+```verilog
+|default
+    /yy[Y_SIZE-1:0]
+        /xx[X_SIZE-1:0]
+            @1
+                $alive = ...;
+```
+
+**Explanation:**
+
+- `/yy` – Replication in the Y direction.
+- `/xx` – Replication in the X direction.
+- `@1` – Defines logic in pipeline stage 1.
+- `$alive` – Represents the alive state of each cell.
+
+## 4. Lexical Re-entrance
+
+Lexical re-entrance allows us to return to a previously defined hierarchy context and access signals defined there.
+
+It helps organize logic in different contexts while maintaining access to previously declared signals.
+
+## 5. Row Vector
+
+```verilog
+|default
+    @1
+        /yy[*]
+            $row[X_SIZE-1:0] = /xx[*]$alive;
+```
+
+**Explanation:**
+
+- `/yy[*]` selects all Y instances.
+- `/xx[*]` selects all X instances.
+- `$alive` collects the alive status of individual cells.
+- `$row` stores the alive signals as a vector.
+
+## 6. Accessing the Right Neighbour
+
+```verilog
+/xx[*]
+    $alive_to_right =
+        /xx[(#xx + 1) % X_SIZE]$alive;
+```
+
+**Explanation:**
+
+- `#xx` represents the current X instance index.
+- `+1` accesses the next X instance.
+- `% X_SIZE` provides circular indexing.
+- `$alive` accesses the neighboring cell's alive signal.
+
+Example:
+
+For X_SIZE = 4:
+
+| Current Index | Right Neighbour |
+|---|---|
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 3 |
+| 3 | 0 |
+
+## 7. Accessing Reset from Top Hierarchy
+
+```verilog
+$reset = /top|reset>>1$reset;
+```
+
+This demonstrates accessing a reset signal from the top-level hierarchy.
+
+- `/top` – Accesses the top-level hierarchy.
+- `|reset` – References the reset pipeline.
+- `>>1` – References stage 1.
+- `$reset` – Accesses the reset signal.
+
+## 8. Important TL-Verilog Concepts
+
+| Syntax | Description |
+|---|---|
+| `/yy` | Y-direction replication |
+| `/xx` | X-direction replication |
+| `@1` | Pipeline stage 1 |
+| `[*]` | All replicated instances |
+| `#xx` | Current X index |
+| `%` | Modulo operation |
+| `$alive` | Cell alive signal |
+| `/top` | Top-level hierarchy access |
+
+## 9. Applications
+
+- Conway's Game of Life simulation.
+- Grid-based digital systems.
+- Reusable hardware structures.
+- Multi-dimensional logic replication.
+- Hierarchical RTL design.
+
+## 10. Tools Used
+
+- Makerchip IDE
+- TL-Verilog
+- SandPiper Compiler
+- Digital Logic Simulation
+
+## Conclusion
+
+In this session, I learned how to implement hierarchy and logic replication using TL-Verilog in Makerchip. I understood how to create replicated contexts in X and Y dimensions, access neighboring instances, construct row vectors, and reference signals across different hierarchy levels.
+
+**Key Learning:** Hierarchy makes digital designs modular, reusable, and easier to manage.
